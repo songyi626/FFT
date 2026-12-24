@@ -512,19 +512,23 @@
       ctx.fillText(String(i + 1), x + 9, y - 6);
     });
 
-    // 比例尺（以 k 表示）
-    const visK = (v.cw / v.scale) * state.df;
-    const len = niceNumber(visK / 5), px = (len / state.df) * v.scale;
-    const unit = state.nmpx ? "nm⁻¹" : "px⁻¹";
-    const x0 = 14, y0 = v.ch - 16;
-    const label = `${+len.toPrecision(3)} ${unit}`;
-    ctx.font = '500 12px "Noto Sans TC", system-ui, sans-serif';
-    const boxW = Math.max(px, ctx.measureText(label).width) + 16; // 標籤比比例尺長時，底框跟著加寬
+    drawScaleBar(ctx, v.cw, v.ch, v.scale, 1);
+  }
+
+  /** 左下角比例尺（以 k 表示）。pxPerBin：一個 FFT 像素佔幾個畫布像素；z：文字與線條的放大倍率。 */
+  function drawScaleBar(ctx, w, h, pxPerBin, z) {
+    const len = niceNumber((w / pxPerBin) * state.df / 5), px = (len / state.df) * pxPerBin;
+    const label = `${+len.toPrecision(3)} ${state.nmpx ? "nm⁻¹" : "px⁻¹"}`;
+    const x0 = 14 * z, y0 = h - 16 * z;
+    ctx.font = `500 ${12 * z}px "Noto Sans TC", system-ui, sans-serif`;
+    ctx.textAlign = "left";
+    ctx.textBaseline = "bottom";
+    const boxW = Math.max(px, ctx.measureText(label).width) + 16 * z; // 標籤比比例尺長時，底框跟著加寬
     ctx.fillStyle = "rgba(12,17,21,0.6)";
-    ctx.fillRect(x0 - 8, y0 - 30, boxW, 40);
+    ctx.fillRect(x0 - 8 * z, y0 - 30 * z, boxW, 40 * z);
     ctx.fillStyle = "#ffffff";
-    ctx.fillRect(x0, y0 - 3, px, 4);
-    ctx.fillText(label, x0, y0 - 8);
+    ctx.fillRect(x0, y0 - 3 * z, px, 4 * z);
+    ctx.fillText(label, x0, y0 - 8 * z);
   }
 
   // ======================================================================
@@ -744,7 +748,7 @@
 
   function exportPNG(withMarkers) {
     const n = state.fft.n;
-    const s = withMarkers ? Math.max(1, Math.round(1024 / n)) : 1;
+    const s = Math.max(1, Math.round(1024 / n)); // 小 ROI 整數倍放大，比例尺文字才清楚
     const c = document.createElement("canvas");
     c.width = c.height = n * s;
     const ctx = c.getContext("2d");
@@ -766,6 +770,7 @@
         ctx.fillText(String(i + 1), x + R * 1.1, y - R * 0.6);
       });
     }
+    drawScaleBar(ctx, n * s, n * s, s, (n * s) / 600);
     c.toBlob((b) => download(b, `${baseName()}_FFT${withMarkers ? "_marked" : ""}.png`), "image/png");
   }
 
