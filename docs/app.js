@@ -177,11 +177,13 @@
   }
 
   const drawEmpty = (text) => (ctx, w, h) => {
+    ctx.save(); // 置中對齊只用於提示文字，不可影響之後的疊圖標籤
     ctx.fillStyle = "#6f808d";
     ctx.font = '500 15px "Noto Sans TC", system-ui, sans-serif';
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     ctx.fillText(text, w / 2, h / 2);
+    ctx.restore();
   };
 
   const realSrc = document.createElement("canvas");
@@ -494,6 +496,7 @@
     if (!state.fft) return;
     const n = state.fft.n, c = n / 2;
     ctx.font = '700 13px "Noto Sans TC", system-ui, sans-serif';
+    ctx.textAlign = "left";
     ctx.textBaseline = "bottom";
     state.spots.forEach((s, i) => {
       const [x, y] = v.toScr(s.col + 0.5, s.row + 0.5);
@@ -514,12 +517,14 @@
     const len = niceNumber(visK / 5), px = (len / state.df) * v.scale;
     const unit = state.nmpx ? "nm⁻¹" : "px⁻¹";
     const x0 = 14, y0 = v.ch - 16;
+    const label = `${+len.toPrecision(3)} ${unit}`;
+    ctx.font = '500 12px "Noto Sans TC", system-ui, sans-serif';
+    const boxW = Math.max(px, ctx.measureText(label).width) + 16; // 標籤比比例尺長時，底框跟著加寬
     ctx.fillStyle = "rgba(12,17,21,0.6)";
-    ctx.fillRect(x0 - 8, y0 - 30, px + 16, 40);
+    ctx.fillRect(x0 - 8, y0 - 30, boxW, 40);
     ctx.fillStyle = "#ffffff";
     ctx.fillRect(x0, y0 - 3, px, 4);
-    ctx.font = '500 12px "Noto Sans TC", system-ui, sans-serif';
-    ctx.fillText(`${+len.toPrecision(3)} ${unit}`, x0, y0 - 8);
+    ctx.fillText(label, x0, y0 - 8);
   }
 
   // ======================================================================
