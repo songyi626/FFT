@@ -436,8 +436,8 @@
 
   function clim() {
     let pmin = parseFloat($("pmin").value), pmax = parseFloat($("pmax").value);
-    if (!Number.isFinite(pmin)) pmin = 2;
-    if (!Number.isFinite(pmax)) pmax = 99.8;
+    if (!Number.isFinite(pmin)) pmin = 90;
+    if (!Number.isFinite(pmax)) pmax = 100;
     let vmin = Core.percentile(state.fft.sorted, pmin), vmax = Core.percentile(state.fft.sorted, pmax);
     if (!(vmax > vmin)) vmax = vmin + 1e-6;
     return [vmin, vmax];
@@ -825,7 +825,7 @@
     });
     n.addEventListener("change", () => {
       let v = parseFloat(n.value);
-      if (!Number.isFinite(v)) v = isMin ? 2 : 99.8;
+      if (!Number.isFinite(v)) v = isMin ? 90 : 100;
       v = isMin ? Math.max(0, Math.min(v, 99.9)) : Math.max(0.1, Math.min(v, 100));
       const other = parseFloat((isMin ? $("pmax") : $("pmin")).value);
       if (isMin && v >= other) v = other - 0.1;
